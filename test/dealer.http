@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────
+#  2단계 확인용 API 테스트
+#  - 요청 위의 "Send Request"를 누르면 오른쪽에 응답이 뜬다
+#  - 요청은 ### 줄로 구분한다
+#  - cds watch가 켜져 있어야 한다
+# ─────────────────────────────────────────────────────────────
+@host = http://localhost:4004/odata/v4
+
+
+### 1) 로그인 없이 조회 → 401 Unauthorized (출입 차단 확인)
+GET {{host}}/dealer/Orders
+
+
+### 2) 강남대리점으로 내 주문 조회 → 2건
+GET {{host}}/dealer/Orders
+Authorization: Basic gangnam:1234
+
+
+### 3) 부산대리점으로 같은 주소 조회 → "value": [] (남의 주문 안 보임)
+GET {{host}}/dealer/Orders
+Authorization: Basic busan:1234
+
+
+### 4) 강남대리점 내 정보 → 잔여 여신만 보이고 여신 사용액은 숨김
+GET {{host}}/dealer/MyAccount
+Authorization: Basic gangnam:1234
+
+
+### 5) 대리점 자재 목록 → availableQty(실재고) 필드 없음
+GET {{host}}/dealer/Materials
+Authorization: Basic gangnam:1234
+
+
+### 6) 대리점이 관리자 창구 접근 → 403 Forbidden
+GET {{host}}/admin/Customers
+Authorization: Basic gangnam:1234
+
+
+### 7) 관리자로 전체 주문 조회 → 모든 대리점 주문
+GET {{host}}/admin/Orders
+Authorization: Basic admin:1234
+
+
+### 8) 서비스 설계도 → submit, checkAvailability 액션이 정의돼 있는지
+GET {{host}}/dealer/$metadata
+Authorization: Basic gangnam:1234

@@ -11,5 +11,18 @@
   "scripts": {
     "start": "cds-serve"
   },
-  "private": true
+  "private": true,
+  "cds": {
+  "requires": {
+    "auth": {
+      "kind": "mocked",
+      "users": {
+        "gangnam": { "password": "1234", "roles": ["Dealer"], "attr": { "customerNo": "1000100" } },
+        "busan":   { "password": "1234", "roles": ["Dealer"], "attr": { "customerNo": "1000200" } },
+        "daejeon": { "password": "1234", "roles": ["Dealer"], "attr": { "customerNo": "1000300" } },
+        "admin":   { "password": "1234", "roles": ["SalesAdmin"] }
+      }
+    }
+  }
+}
 }
