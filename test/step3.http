@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────────────────────
+#  3단계 테스트 전용 파일
+#  - 지금 하는 단계 번호의 Send Request만 누른다
+#  - 파일을 저장하면 서버가 다시 켜지며 데이터가 처음으로 돌아간다
+#    → 3-4, 3-5는 바로 위의 "주문 만들기"부터 다시 누른다
+# ─────────────────────────────────────────────────────────────
+@host = http://localhost:4004/odata/v4
+
+
+### 3-2) 재고 확인: 수분 토너 150개 요청(재고 120) → confirmedQty 120, PARTIAL
+POST {{host}}/dealer/checkAvailability
+Authorization: Basic gangnam:1234
+Content-Type: application/json
+
+{ "items": [ { "material_ID": "a1000000-0000-4000-8000-000000000002", "requestedQty": 150 } ] }
+
+
+### 3-3) 주문 만들기 → 201 Created, status DRAFT, totalAmount 3240000
+# @name createOrder
+POST {{host}}/dealer/Orders
+Authorization: Basic gangnam:1234
+Content-Type: application/json
+
+{ "customerPoNo": "GN-PO-001", "requestedDeliveryDate": "2026-11-20",
+  "items": [ { "material_ID": "a1000000-0000-4000-8000-000000000001", "requestedQty": 30 },
+             { "material_ID": "a1000000-0000-4000-8000-000000000004", "requestedQty": 50 } ] }
+
+
+### 3-4) 방금 만든 주문 제출 → status CONFIRMED, sapSalesOrderNo 0000012346
+#        (먼저 바로 위 3-3을 누르고 나서 누른다)
+POST {{host}}/dealer/Orders({{createOrder.response.body.$.ID}})/submit
+Authorization: Basic gangnam:1234
+Content-Type: application/json
+
+{}
+
+
+### 3-5a) 부산 주문 만들기 (720,000원, 부산 잔여 여신은 500,000원)
+# @name busanOrder
+POST {{host}}/dealer/Orders
+Authorization: Basic busan:1234
+Content-Type: application/json
+
+{ "items": [ { "material_ID": "a1000000-0000-4000-8000-000000000004", "requestedQty": 20 } ] }
+
+
+### 3-5b) 부산 주문 제출 → status CREDIT_BLOCK (여신 초과로 보류)
+POST {{host}}/dealer/Orders({{busanOrder.response.body.$.ID}})/submit
+Authorization: Basic busan:1234
+Content-Type: application/json
+
+{}
+
+
+### 3-5c) 관리자가 승인 → status CONFIRMED
+POST {{host}}/admin/Orders({{busanOrder.response.body.$.ID}})/approveCredit
+Authorization: Basic admin:1234
+Content-Type: application/json
+
+{}
+
+
+### 롤백 확인 1) 재고 0인 선크림으로 주문 만들기 → 201, DRAFT
+# @name noStock
+POST {{host}}/dealer/Orders
+Authorization: Basic gangnam:1234
+Content-Type: application/json
+
+{ "items": [ { "material_ID": "a1000000-0000-4000-8000-000000000003", "requestedQty": 10 } ] }
+
+
+### 롤백 확인 2) 제출 → 400 "모든 품목의 가용재고가 없습니다."
+POST {{host}}/dealer/Orders({{noStock.response.body.$.ID}})/submit
+Authorization: Basic gangnam:1234
+Content-Type: application/json
+
+{}
+
+
+### 롤백 확인 3) 품목 상태 조회 → atpStatus: null, confirmedQty: 0
+GET {{host}}/dealer/Orders({{noStock.response.body.$.ID}})/items?$select=itemNo,requestedQty,confirmedQty,atpStatus
+Authorization: Basic gangnam:1234

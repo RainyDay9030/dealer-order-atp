@@ -20,7 +20,6 @@ Authorization: Basic gangnam:1234
 GET {{host}}/dealer/Orders
 Authorization: Basic busan:1234
 
-
 ### 4) 강남대리점 내 정보 → 잔여 여신만 보이고 여신 사용액은 숨김
 GET {{host}}/dealer/MyAccount
 Authorization: Basic gangnam:1234
@@ -44,3 +43,15 @@ Authorization: Basic admin:1234
 ### 8) 서비스 설계도 → submit, checkAvailability 액션이 정의돼 있는지
 GET {{host}}/dealer/$metadata
 Authorization: Basic gangnam:1234
+
+### 1단계 확인 A) 강남 잔여 여신 → availableCredit 38000000 (한도 5천만 - 사용액 1천2백만)
+GET {{host}}/dealer/MyAccount
+Authorization: Basic gangnam:1234
+
+### 1단계 확인 B) 부산 잔여 여신 → availableCredit 500000 (한도 2천만 - 사용액 1천9백5십만)
+GET {{host}}/dealer/MyAccount
+Authorization: Basic busan:1234
+
+### 1단계 확인 C) 미확정 수량 → 요청 80 / 확정 35인 품목의 openQty 45
+GET {{host}}/admin/OrderItems?$select=itemNo,requestedQty,confirmedQty,openQty
+Authorization: Basic admin:1234
