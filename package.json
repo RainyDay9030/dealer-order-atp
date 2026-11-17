@@ -6,23 +6,60 @@
     "@sap/cds": "^10"
   },
   "devDependencies": {
-    "@cap-js/sqlite": "^3"
+    "@cap-js/sqlite": "^3",
+    "cds-plugin-ui5": "^0.17.0"
   },
   "scripts": {
-    "start": "cds-serve"
+    "start": "cds-serve",
+    "watch-admin-orders": "cds watch --open adminorders/index.html?sap-ui-xx-viewCache=false --livereload false"
   },
   "private": true,
   "cds": {
-  "requires": {
-    "auth": {
-      "kind": "mocked",
-      "users": {
-        "gangnam": { "password": "1234", "roles": ["Dealer"], "attr": { "customerNo": "1000100" } },
-        "busan":   { "password": "1234", "roles": ["Dealer"], "attr": { "customerNo": "1000200" } },
-        "daejeon": { "password": "1234", "roles": ["Dealer"], "attr": { "customerNo": "1000300" } },
-        "admin":   { "password": "1234", "roles": ["SalesAdmin"] }
+    "requires": {
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "gangnam": {
+            "password": "1234",
+            "roles": [
+              "Dealer"
+            ],
+            "attr": {
+              "customerNo": "1000100"
+            }
+          },
+          "busan": {
+            "password": "1234",
+            "roles": [
+              "Dealer"
+            ],
+            "attr": {
+              "customerNo": "1000200"
+            }
+          },
+          "daejeon": {
+            "password": "1234",
+            "roles": [
+              "Dealer"
+            ],
+            "attr": {
+              "customerNo": "1000300"
+            }
+          },
+          "admin": {
+            "password": "1234",
+            "roles": [
+              "SalesAdmin"
+            ]
+          }
+        }
       }
     }
-  }
-}
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/admin-orders"
+  ]
 }

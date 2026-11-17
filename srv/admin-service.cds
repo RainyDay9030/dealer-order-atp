@@ -7,9 +7,13 @@ service AdminService {
     @odata.draft.enabled entity Materials as projection on db.Materials;
 
     @readonly
-    entity Orders as projection on db.Orders actions {
-        action approveCredit()              returns Orders;   // 여신 보류 승인 → SAP 오더 생성
-        action rejectOrder(reason : String) returns Orders;   // 반려 (이름을 reject로 하면 기본 메서드와 충돌)
+    entity Orders as projection on db.Orders {
+        *,
+        // Fiori 색상: 3=초록, 2=주황, 1=빨강, 0=회색
+        case status when 'CONFIRMED' then 3 when 'CREDIT_BLOCK' then 2 when 'REJECTED' then 1 else 0 end as statusCriticality : Integer
+    } actions {
+        action approveCredit()              returns Orders;
+        action rejectOrder(reason : String) returns Orders;
     };
     @readonly entity OrderItems as projection on db.OrderItems;
 }

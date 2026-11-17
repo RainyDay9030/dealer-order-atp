@@ -1,0 +1,72 @@
+<mvc:View controllerName="dealer.order.controller.Order"
+  xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core" xmlns="sap.m" height="100%">
+  <App>
+    <Page title="대리점 주문 · 재고 확인">
+      <content>
+        <VBox class="sapUiSmallMargin">
+
+          <!-- ① 로그인한 대리점과 잔여 여신 -->
+          <Label text="대리점 (로컬 테스트용 계정)" />
+          <Select selectedKey="{/user}" change=".onUserChange" width="100%">
+            <core:Item key="gangnam" text="강남대리점 (gangnam)" />
+            <core:Item key="busan" text="부산대리점 (busan)" />
+            <core:Item key="daejeon" text="대전대리점 (daejeon, 판매 블록)" />
+          </Select>
+          <ObjectStatus title="잔여 여신" text="{ path: '/account/availableCredit', formatter: '.formatWon' }"
+            state="Information" class="sapUiTinyMarginTop" />
+
+          <!-- ② 자재 고르고 수량 넣고 담기 -->
+          <Title text="주문 입력" class="sapUiMediumMarginTop sapUiTinyMarginBottom" />
+          <Label text="자재" />
+          <Select selectedKey="{/materialId}" items="{/materials}" width="100%">
+            <core:Item key="{ID}" text="{materialNo} · {description}" />
+          </Select>
+          <Label text="수량" class="sapUiTinyMarginTop" />
+          <StepInput value="{/qty}" min="1" max="9999" width="100%" />
+          <Button text="담기" icon="sap-icon://add" press=".onAddItem" width="100%" class="sapUiTinyMarginTop" />
+
+          <!-- ③ 장바구니: 담은 품목과 재고 확인 결과 -->
+          <Table items="{/cart}" noDataText="담은 품목이 없습니다" class="sapUiSmallMarginTop">
+            <columns>
+              <Column><Text text="자재" /></Column>
+              <Column hAlign="End" width="4rem"><Text text="요청" /></Column>
+              <Column><Text text="재고 확인" /></Column>
+              <Column width="3rem" />
+            </columns>
+            <items>
+              <ColumnListItem>
+                <cells>
+                  <ObjectIdentifier title="{materialNo}" text="{description}" />
+                  <Text text="{requestedQty}" />
+                  <ObjectStatus
+                    text="{ parts: ['confirmedQty', 'atpStatus'], formatter: '.formatAtpText' }"
+                    state="{ path: 'atpStatus', formatter: '.formatAtpState' }" />
+                  <Button icon="sap-icon://decline" type="Transparent" press=".onRemoveItem" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+
+          <!-- ④ 주문 정보 -->
+          <Label text="대리점 발주번호 (선택)" class="sapUiSmallMarginTop" />
+          <Input value="{/poNo}" placeholder="예: GN-PO-001" />
+          <Label text="납품요청일 (선택)" class="sapUiTinyMarginTop" />
+          <DatePicker value="{/deliveryDate}" valueFormat="yyyy-MM-dd" displayFormat="yyyy-MM-dd" />
+
+          <!-- ⑤ 결과 메시지 -->
+          <MessageStrip text="{/result/text}" type="{/result/type}" showIcon="true"
+            visible="{= !!${/result} }" class="sapUiSmallMarginTop" />
+        </VBox>
+      </content>
+
+      <!-- ⑥ 아래 버튼 -->
+      <footer>
+        <OverflowToolbar>
+          <ToolbarSpacer />
+          <Button text="가용성 확인" icon="sap-icon://inventory" press=".onCheckAtp" />
+          <Button text="주문 제출" type="Emphasized" press=".onSubmit" />
+        </OverflowToolbar>
+      </footer>
+    </Page>
+  </App>
+</mvc:View>
