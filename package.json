@@ -51,6 +51,12 @@
             "roles": [
               "SalesAdmin"
             ]
+          },
+          "onboarding-app": {
+            "password": "1234",
+            "roles": [
+              "CustomerIntegration"
+            ]
           }
         }
       }

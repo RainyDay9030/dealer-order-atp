@@ -61,6 +61,7 @@ type AtpStatus     : String(10) enum {
 entity Customers : cuid, managed {
     customerNo          : String(10) @mandatory;   // 고객번호        [KNA1-KUNNR / BP 번호]
     name                : String(80) @mandatory;   // 대리점명        [KNA1-NAME1]
+    bizRegNo            : String(10);              // 사업자등록번호  [KNA1-STCD2 / BP 세금번호] ← 거래처 등록 앱 연동 때 추가
     salesOrg            : String(4);               // 영업조직        [KNVV-VKORG]
     distributionChannel : String(2);               // 유통경로        [KNVV-VTWEG]
     division            : String(2);               // 제품군          [KNVV-SPART]
